@@ -4,7 +4,12 @@ All notable changes to the `pytransposer` extension will be documented in this f
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-- Update `README.md` and `CHANGELOG.md.
+### Fixed
+- Skip malformed or empty chord brackets in `song_key` instead of raising `IndexError` (#1).
+- Handle whitespace and chordless inputs safely in `process_key_change` and `song_key_segments`.
+- Escape custom `sharp` and `flat` symbols in regex character classes.
+- Use raw docstrings to eliminate Python 3.12+ `SyntaxWarning` escape warnings and exit non-zero on doctest failures.
+- Update GitHub Actions CI matrix to Python 3.10–3.13 and fix repository clone URL in `README.md`.
 
 ## [1.3.2] - 2023-01-29
 ### Changed

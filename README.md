@@ -117,7 +117,7 @@ The target `to_key` can also be changed at any point in the song by adding `\key
 You can change `pre_key` and `post_key` to change the way that the key changes are indicated:
 
 ```python
->>> transpose_song('Thi\[F#]s is \|Eb|an e\[A]xample \[F#]song', 7, pre_key=r'\\|', post_key=r'\|')
+>>> transpose_song('Thi\[F#]s is \|Eb|an e\[A]xample \[F#]song', 7, pre_key=r'\\\|', post_key=r'\|')
 'Thi\[C#]s is an e\[E]xample \[Db]song'
 	
 ```	
@@ -157,7 +157,7 @@ You can see an example of the module's usage [here](example.py).
 Run unit tests using Python's `doctest`, first clone the repo:
 
 ```bash
-git clone https://github.com/bfrangi/transposer.git
+git clone https://github.com/bfrangi/pytransposer.git
 ```
 
 Then, open a terminal at the root directory of the repo and run:
