@@ -4,6 +4,8 @@ All notable changes to the `pytransposer` extension will be documented in this f
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.3.3] - 2026-12-07
 ### Fixed
 - Skip malformed or empty chord brackets in `song_key` instead of raising `IndexError` (#1).
 - Handle whitespace and chordless inputs safely in `process_key_change` and `song_key_segments`.
@@ -70,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
-[Unreleased]: https://github.com/bfrangi/pytransposer/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/bfrangi/pytransposer/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/bfrangi/pytransposer/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/bfrangi/pytransposer/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/bfrangi/pytransposer/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/bfrangi/pytransposer/compare/v1.2.1...v1.3.0
