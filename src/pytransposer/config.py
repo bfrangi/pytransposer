@@ -1,4 +1,6 @@
 import re
+
+
 class TransposerConfig():
 	sharp = '#'
 	flat = 'b'
@@ -7,15 +9,18 @@ class TransposerConfig():
 
 	# REGEX PATTERNS
 
+	def accidental_regex_class(self):
+		return r"[" + re.escape(self.sharp + self.flat) + r"]"
+
 	def get_key_regex_abc(self):
-		return r"[ABCDEFG][" + self.sharp + self.flat + r"]{0,2}"
-	
+		return r"[ABCDEFG]" + self.accidental_regex_class() + r"{0,2}"
+
 	def get_key_regex_doremi(self):
-		return r"(?:DO|RE|MI|FA|SOL|LA|SI|DO)[" + self.sharp + self.flat + r"]{0,2}"
+		return r"(?:DO|RE|MI|FA|SOL|LA|SI)" + self.accidental_regex_class() + r"{0,2}"
 
 	def get_chord_regex(self):
 		return re.compile(r"((?:" + self.get_key_regex_doremi() + r")|(?:" + self.get_key_regex_abc() + r"))")
-	
+
 	def get_chord_group_regex(self, pre_chord, post_chord):
 		return re.compile(r'(' + pre_chord + r')((?:(?!' + post_chord + r').)*)(' + post_chord + r')')
 
@@ -23,39 +28,39 @@ class TransposerConfig():
 
 	def sharp_flat(self):
 		return [self.sharp, self.flat]
-	
+
 	def reference_abc_keys(self):
 		return [
-			'C', 
-			'C'+self.sharp, 
-			'D', 
-			'E'+self.flat, 
-			'E', 
-			'F', 
-			'F'+self.sharp, 
-			'G', 
-			'G'+self.sharp, 
-			'A', 
-			'B'+self.flat, 
+			'C',
+			'C'+self.sharp,
+			'D',
+			'E'+self.flat,
+			'E',
+			'F',
+			'F'+self.sharp,
+			'G',
+			'G'+self.sharp,
+			'A',
+			'B'+self.flat,
 			'B'
 			]
-	
+
 	def reference_doremi_keys(self):
 		return [
-			'DO', 
-			'DO'+self.sharp, 
-			'RE', 
-			'MI'+self.flat, 
-			'MI', 
-			'FA', 
-			'FA'+self.sharp, 
-			'SOL', 
-			'SOL'+self.sharp, 
-			'LA', 
-			'SI'+self.flat, 
+			'DO',
+			'DO'+self.sharp,
+			'RE',
+			'MI'+self.flat,
+			'MI',
+			'FA',
+			'FA'+self.sharp,
+			'SOL',
+			'SOL'+self.sharp,
+			'LA',
+			'SI'+self.flat,
 			'SI'
 			]
-	
+
 	# STANDARDIZING KEYS/CHORDS
 
 	def key_to_reference_abc(self, key):
@@ -91,7 +96,7 @@ class TransposerConfig():
 			'G'+self.sharp+self.sharp:'A',
 			'A'+self.sharp+self.sharp:'B', # Theoretical
 			'B'+self.sharp+self.sharp:'C'+self.sharp, # Theoretical
-			
+
 			'C'+self.flat+self.flat:'B'+self.flat, # Theoretical
 			'D'+self.flat+self.flat:'C', # Theoretical
 			'E'+self.flat+self.flat:'D',
@@ -102,9 +107,9 @@ class TransposerConfig():
 		}
 		try:
 			return keys[key]
-		except:
-			raise Exception("Invalid key: %s" % key)
-	
+		except KeyError as exc:
+			raise ValueError("Invalid key: %s" % key) from exc
+
 	def key_to_reference_doremi(self, key):
 		keys = {
 			'DO':'DO',
@@ -138,7 +143,7 @@ class TransposerConfig():
 			'SOL'+self.sharp+self.sharp:'LA',
 			'LA'+self.sharp+self.sharp:'SI', # Theoretical
 			'SI'+self.sharp+self.sharp:'DO'+self.sharp, # Theoretical
-			
+
 			'DO'+self.flat+self.flat:'SI'+self.flat, # Theoretical
 			'RE'+self.flat+self.flat:'DO', # Theoretical
 			'MI'+self.flat+self.flat:'RE',
@@ -149,8 +154,8 @@ class TransposerConfig():
 		}
 		try:
 			return keys[key]
-		except:
-			raise Exception("Invalid key: %s" % key)
+		except KeyError as exc:
+			raise ValueError("Invalid key: %s" % key) from exc
 
 	def key_to_reference(self, key):
 		from .common import is_abc, is_doremi
@@ -158,7 +163,7 @@ class TransposerConfig():
 			return self.key_to_reference_abc(key)
 		elif is_doremi(key):
 			return self.key_to_reference_doremi(key)
-		raise Exception("Invalid key: %s" % key)
+		raise ValueError("Invalid key: %s" % key)
 
 	# SCALES
 
@@ -183,9 +188,9 @@ class TransposerConfig():
 			}
 		try:
 			return keys[key]
-		except:
-			raise Exception("Invalid key: %s" % key)
-	
+		except KeyError as exc:
+			raise ValueError("Invalid key: %s" % key) from exc
+
 	def key_chords_doremi(self, key):
 		from .common import chord_doremi_to_abc, chord_abc_to_doremi
 		key = chord_doremi_to_abc(key)
@@ -198,6 +203,7 @@ class TransposerConfig():
 			return self.key_chords_abc(key)
 		elif is_doremi(key):
 			return self.key_chords_doremi(key)
-		raise Exception("Invalid key: %s" % key)
+		raise ValueError("Invalid key: %s" % key)
+
 
 transposer_config = TransposerConfig()

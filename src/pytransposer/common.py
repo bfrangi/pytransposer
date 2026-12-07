@@ -1,16 +1,18 @@
+import re
 from .config import transposer_config as config
+
 abc_to_doremi_dictionary = {
-	'A' : 'LA',
-	'B' : 'SI',
-	'C' : 'DO',
-	'D' : 'RE',
-	'E' : 'MI',
-	'F' : 'FA',
-	'G' : 'SOL',
-	}
-doremi_to_abc_dictionary = { 
+	'A': 'LA',
+	'B': 'SI',
+	'C': 'DO',
+	'D': 'RE',
+	'E': 'MI',
+	'F': 'FA',
+	'G': 'SOL',
+}
+doremi_to_abc_dictionary = {
 	abc_to_doremi_dictionary[chord]: chord for chord in abc_to_doremi_dictionary
-	}
+}
 
 
 def is_abc(chord):
@@ -22,8 +24,9 @@ def is_abc(chord):
 	>>> is_abc('FA')
 	False
 	"""
-	import re
-	return re.sub(r'[' + config.sharp + config.flat + r']', '', chord) in abc_to_doremi_dictionary
+	if not isinstance(chord, str):
+		return False
+	return re.sub(config.accidental_regex_class(), '', chord) in abc_to_doremi_dictionary
 
 
 def is_doremi(chord):
@@ -35,12 +38,13 @@ def is_doremi(chord):
 	>>> is_doremi('FA')
 	True
 	"""
-	import re
-	return re.sub(r'[' + config.sharp + config.flat + r']', '', chord) in doremi_to_abc_dictionary
+	if not isinstance(chord, str):
+		return False
+	return re.sub(config.accidental_regex_class(), '', chord) in doremi_to_abc_dictionary
 
 
 def chord_style(chord):
-	"""Returns the style of the a given chord.
+	"""Returns the style of a given chord.
 	Possible styles are A-B-C and DO-RE-MI.
 	>>> chord_style('Eb')
 	'abc'
@@ -48,11 +52,11 @@ def chord_style(chord):
 	>>> chord_style('FA')
 	'doremi'
 	"""
-	if is_abc(chord):	
+	if is_abc(chord):
 		return config.abc
 	elif is_doremi(chord):
 		return config.doremi
-	raise Exception("Invalid chord: %s" % chord)
+	raise ValueError("Invalid chord: %s" % chord)
 
 
 def chord_doremi_to_abc(chord):
@@ -62,15 +66,15 @@ def chord_doremi_to_abc(chord):
 	>>> chord_doremi_to_abc('FA##')
 	'F##'
 	"""
-	import re
 	if is_doremi(chord):
-		sharp_flat = re.findall(r'[' + config.sharp + config.flat + r']', chord)
-		clean_chord = re.sub(r'[' + config.sharp + config.flat + r']','', chord)
+		acc_pattern = config.accidental_regex_class()
+		sharp_flat = re.findall(acc_pattern, chord)
+		clean_chord = re.sub(acc_pattern, '', chord)
 		translated_chord = doremi_to_abc_dictionary[clean_chord]
 		for sf in sharp_flat:
 			translated_chord += sf
 		return translated_chord
-	raise Exception("Invalid chord: %s" % chord)
+	raise ValueError("Invalid chord: %s" % chord)
 
 
 def chord_abc_to_doremi(chord):
@@ -80,15 +84,15 @@ def chord_abc_to_doremi(chord):
 	>>> chord_abc_to_doremi('F##')
 	'FA##'
 	"""
-	import re
 	if is_abc(chord):
-		sharp_flat = re.findall(r'[' + config.sharp + config.flat + r']', chord)
-		clean_chord = re.sub(r'[' + config.sharp + config.flat + r']','', chord)
+		acc_pattern = config.accidental_regex_class()
+		sharp_flat = re.findall(acc_pattern, chord)
+		clean_chord = re.sub(acc_pattern, '', chord)
 		translated_chord = abc_to_doremi_dictionary[clean_chord]
 		for sf in sharp_flat:
 			translated_chord += sf
 		return translated_chord
-	raise Exception("Invalid chord: %s" % chord)
+	raise ValueError("Invalid chord: %s" % chord)
 
 
 def chord_to_chord_style(chord, chord_style_out=config.abc):
@@ -107,9 +111,11 @@ def chord_to_chord_style(chord, chord_style_out=config.abc):
 		return chord_doremi_to_abc(chord)
 	elif chord_style_out == config.doremi:
 		return chord_abc_to_doremi(chord)
-	raise Exception("Invalid output chord style: %s" % chord_style_out)
+	raise ValueError("Invalid output chord style: %s" % chord_style_out)
 
 
 if __name__ == "__main__":
-    import doctest
-    doctest.testmod()
+	import doctest
+	import sys
+	if doctest.testmod().failed:
+		sys.exit(1)
